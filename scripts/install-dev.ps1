@@ -6,7 +6,7 @@
 
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
-$manifest = Get-Content -LiteralPath (Join-Path $root "package\plugin.json") -Raw -Encoding utf8 | ConvertFrom-Json
+$manifest = Get-Content -LiteralPath (Join-Path $root "plugin.json") -Raw -Encoding utf8 | ConvertFrom-Json
 $pluginId = $manifest.id
 
 if (-not $WinShunRoot) {

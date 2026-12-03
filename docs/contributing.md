@@ -1,6 +1,6 @@
 # 发布与投稿
 
-保持唤醒由 `klineyan` 开发，插件 ID 为 `klineyan.awake`，最低要求 Win顺 `0.22.0`。[插件清单](../package/plugin.json) · [项目许可证](../LICENSE)
+保持唤醒由 `klineyan` 开发，插件 ID 为 `klineyan.awake`，最低要求 Win顺 `0.22.0`。[插件清单](../plugin.json) · [项目许可证](../LICENSE)
 
 本插件按「未审核的原生插件」流程投稿。公开源码和正式 Release 放在作者的 GitHub 仓库，并开启 Issues。插件库的 PR 只提交 `plugins/klineyan.awake.json`。[Win顺 插件库投稿指南](https://github.com/LingCore/WinShun-plugins/blob/main/CONTRIBUTING.md)
 
@@ -43,29 +43,31 @@ raise SystemExit(bool(result.errors))
 
 ## 发布源码和安装包
 
-1. 将源码提交到自己的公开 GitHub 仓库，从该提交创建 `v0.1.2` 标签。保留源码、构建脚本、清单、README 和许可证。
-2. 签出 `v0.1.2` 并用上面的命令构建、检查产物。把 `klineyan.awake-0.1.2.wsplugin` 上传为 `v0.1.2` 正式 Release 的附件，使用下方双语说明补齐源码链接和 SHA-256。
-3. 若要变更已发版的包，先在 `package/plugin.json` 更新三段版本号，再发布新标签和新附件。
+按上游首次发布示例，`plugin.json`、`README.md` 和 `LICENSE` 位于源码仓库根目录。发布工作流沿用上游以版本标签触发的方式，在 Windows 上用 `scripts/package.ps1` 构建 `awake.exe`、运行测试并生成 `.wsplugin`。[第一次发布](https://github.com/LingCore/WinShun-plugins/blob/main/CONTRIBUTING.md#第一次发布) · [项目发布工作流](../.github/workflows/release.yml)
 
-### Release 说明草稿
+1. 首次发布时，创建公开的 `klineyan/winshun-awake` 仓库，开启 Issues。创建时将 README、.gitignore 和 License 的初始化选项留空，由本地仓库提供这些文件。
+2. 提交源码改动并推送 `main`。若本地的 `origin` 仍指向旧仓库，等新仓库建好再更新地址。
 
-**标题** `保持唤醒 / Keep awake v0.1.2`
+   ```powershell
+   git remote set-url origin https://github.com/klineyan/winshun-awake.git
+   git push -u origin main
+   ```
 
-```text
-klineyan 开发的保持唤醒（klineyan.awake）可阻止 Windows 因空闲而睡眠，支持无限期、定时和指定截止时间，并可选保持屏幕常亮。此版本的结果、操作提示和复制状态支持随 Win顺 切换简体中文或英文，适用于 Win顺 0.22.0 及以上。
+3. 验收候选包后，从要发布的源码提交创建并推送 `v0.1.2` 标签。标签必须与根目录 `plugin.json` 的版本一致。
 
-Keep awake (klineyan.awake) by klineyan prevents idle sleep indefinitely, for a duration, or until a specified time. Keeping the display on is optional. Results, action messages, and copied status now follow WinShun's Simplified Chinese or English interface language. Requires WinShun 0.22.0 or later.
+   ```powershell
+   git tag -a v0.1.2 -m "Release v0.1.2"
+   git push origin v0.1.2
+   ```
 
-源码 · Source: <v0.1.2 源码标签或提交链接>
-SHA-256: <Release 附件的 SHA-256>
-```
+4. 在 GitHub 的 **Actions → release** 查看运行结果。构建和原生包检查通过后，工作流会发布正式 Release，附上 `klineyan.awake-0.1.2.wsplugin`，并在说明里记录源码提交链接和附件的 SHA-256。已发布的包有改动时，更新清单版本并推送新标签。
 
 ## 生成插件库条目
 
-在自己 Fork 的 `LingCore/WinShun-plugins` 工作目录中，使用已发布的 `.wsplugin` 附件下载地址生成条目。`--category system` 将插件归到「系统」。
+发布成功后，可从 **Actions → release → Summary** 复制条目 JSON 到自己 Fork 的 `plugins/klineyan.awake.json`。也可在 Fork 的工作目录中用 Release 附件直链生成条目。`--category system` 将插件归到「系统」。
 
 ```powershell
-$assetUrl = '<Release 附件实际下载地址>'
+$assetUrl = 'https://github.com/klineyan/winshun-awake/releases/download/v0.1.2/klineyan.awake-0.1.2.wsplugin'
 uv run --no-project python tools/entry.py $assetUrl --unreviewed-native --category system
 uv run --no-project python tools/check.py --online klineyan.awake
 ```

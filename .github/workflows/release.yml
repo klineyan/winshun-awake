@@ -1,0 +1,136 @@
+# 基于 WinShun-plugins/template/release.yml 的版本标签发布流程。
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+env:
+  WINSHUN_CATALOG_REF: ebbcecb68f74987588f7f8dd9284425a1910fc0e
+
+jobs:
+  package:
+    if: ${{ !github.event.deleted }}
+    runs-on: windows-2025
+    permissions:
+      contents: write
+    outputs:
+      asset_url: ${{ steps.publish.outputs.asset_url }}
+    steps:
+      - name: Check out the tagged source
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Check the release tag
+        shell: pwsh
+        run: |
+          $manifest = Get-Content -Raw -Encoding utf8 -LiteralPath plugin.json | ConvertFrom-Json
+          $version = $manifest.version
+          if ($version -notmatch '\A[0-9]+\.[0-9]+\.[0-9]+\z' -or $env:GITHUB_REF_NAME -cne "v$version") {
+              throw "Tag '$env:GITHUB_REF_NAME' must match the plugin.json version (v$version)."
+          }
+          "PACKAGE_NAME=$($manifest.id)-$version.wsplugin" >> $env:GITHUB_ENV
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Build, test and package the native plugin
+        shell: pwsh
+        run: |
+          Get-Command mingw32-make -ErrorAction Stop | Out-Null
+          & ./scripts/package.ps1
+
+      - name: Check out the WinShun catalog tools
+        uses: actions/checkout@v6
+        with:
+          repository: LingCore/WinShun-plugins
+          ref: ${{ env.WINSHUN_CATALOG_REF }}
+          path: catalog
+          persist-credentials: false
+
+      - name: Check the native package
+        shell: pwsh
+        run: |
+          @'
+          import json
+          import os
+          import sys
+          from pathlib import Path
+
+          sys.path.insert(0, str(Path('catalog/tools').resolve()))
+          from check import check_package
+
+          manifest = json.loads(Path('plugin.json').read_text(encoding='utf-8'))
+          archive = Path('dist') / os.environ['PACKAGE_NAME']
+          result = check_package(
+              archive.read_bytes(), manifest['id'], manifest['version'], archive.name,
+              unreviewed_native=True,
+          )
+          for message in result.warnings + result.errors:
+              print(message)
+          raise SystemExit(bool(result.errors))
+          '@ | python -I -X utf8 -
+
+      - name: Publish the release with its package
+        id: publish
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $manifest = Get-Content -Raw -Encoding utf8 -LiteralPath plugin.json | ConvertFrom-Json
+          $asset = Join-Path dist $env:PACKAGE_NAME
+          $sha256 = (Get-FileHash -LiteralPath $asset -Algorithm SHA256).Hash.ToLowerInvariant()
+          $commit = git rev-parse HEAD
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $repositoryUrl = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY"
+          $notesFile = Join-Path $env:RUNNER_TEMP 'winshun-release-notes.md'
+          @(
+              $manifest.description.zh
+              ''
+              $manifest.description.en
+              ''
+              "源码 · Source: $repositoryUrl/tree/$commit"
+              "SHA-256: $sha256"
+          ) | Set-Content -LiteralPath $notesFile -Encoding utf8
+
+          $title = "$($manifest.name.zh) / $($manifest.name.en) $env:GITHUB_REF_NAME"
+          gh release create $env:GITHUB_REF_NAME $asset --repo $env:GITHUB_REPOSITORY --verify-tag --title $title --notes-file $notesFile
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "asset_url=$repositoryUrl/releases/download/$env:GITHUB_REF_NAME/$env:PACKAGE_NAME" >> $env:GITHUB_OUTPUT
+
+  catalog-entry:
+    needs: package
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the WinShun catalog tools
+        uses: actions/checkout@v6
+        with:
+          repository: LingCore/WinShun-plugins
+          ref: ${{ env.WINSHUN_CATALOG_REF }}
+          persist-credentials: false
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Generate the plugin catalog entry
+        shell: bash
+        env:
+          ASSET_URL: ${{ needs.package.outputs.asset_url }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -I tools/entry.py "$ASSET_URL" --unreviewed-native --category system --print > entry.json
+          {
+            echo '## 插件库条目'
+            echo
+            echo '首次收录时，将以下 JSON 存为 `plugins/klineyan.awake.json` 并提交到 WinShun-plugins。'
+            echo
+            echo '```json'
+            cat entry.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

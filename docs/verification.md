@@ -13,7 +13,7 @@
 - 在临时 Git 仓库以 `core.autocrlf=true` 签出 SDK 头文件和许可证，两者的 SHA-256 均保持一致。
 - 在 Windows 10 x64 使用 MinGW-w64 g++ 16.2.0 重新构建，CTest 的 `core` 和 `protocol` 均通过。协议测试使用真实插件子进程，按 Win顺 `0.22.0` 的初始化消息做往返。
 - 插件库提交 `962cd457caae4b2e366d9e60022f54ffeae18545` 的 `check_package` 按原生包规则检查 `klineyan.awake-0.1.1.wsplugin`，结果为 0 个错误，另有 1 条未审核原生包提示。已核对归档内清单和可执行文件的哈希与打包源文件一致。
-- 安装包内 `plugin.json` 的作者与项目 `LICENSE` 的版权署名均为 `klineyan`。[插件清单](../package/plugin.json) · [项目许可证](../LICENSE)
+- 安装包内 `plugin.json` 的作者与项目 `LICENSE` 的版权署名均为 `klineyan`。[插件清单](../plugin.json) · [项目许可证](../LICENSE)
 - 在临时便携目录运行开发安装脚本，确认安装路径为 `data/plugins/klineyan.awake`，并核对安装后的清单 ID。
 - 使用本机 Win顺 `0.63.0` 的 `WinShunPluginHost.exe`，经独立测试管道启动打包的 `awake.exe`。`initialize`、定时查询预览、开始和停止动作、`shutdown` 均收到响应，插件以 0 退出。测试未操作正在运行的 Win顺 实例。
 - Win顺 图形界面的安装授权、按键操作与开发者模式消息记录仍待实测。
@@ -78,7 +78,7 @@ ctest --test-dir build --output-on-failure
 ## 构建产物检查
 
 - `awake.exe` 由 MinGW 静态链接 `libstdc++`、`libgcc`、`winpthread`，不依赖额外运行时 DLL。
-- 清单与 `package/plugin.json` 一致；`minWinShun` 为 0.22.0。
+- 安装包内的清单与源码根目录的 `plugin.json` 一致；`minWinShun` 为 0.22.0。
 
 ## 宿主往返（改名前的 id：`zero.awake`）
 

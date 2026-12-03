@@ -6,7 +6,7 @@
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 $buildPath = Join-Path $root "build"
-$packagePath = Join-Path $root "package"
+$manifestPath = Join-Path $root "plugin.json"
 $distPath = Join-Path $root "dist"
 
 & (Join-Path $PSScriptRoot "build.ps1") -Configuration $Configuration
@@ -17,7 +17,7 @@ if (-not (Test-Path $exe)) {
     throw "没有找到编译产物：$exe"
 }
 
-$manifest = Get-Content -LiteralPath (Join-Path $packagePath "plugin.json") -Raw -Encoding utf8 | ConvertFrom-Json
+$manifest = Get-Content -LiteralPath $manifestPath -Raw -Encoding utf8 | ConvertFrom-Json
 $pluginId = $manifest.id
 $version = $manifest.version
 
@@ -27,7 +27,7 @@ if (Test-Path $stage) {
 }
 New-Item -ItemType Directory -Force $stage | Out-Null
 
-Copy-Item (Join-Path $packagePath "plugin.json") $stage
+Copy-Item -LiteralPath $manifestPath -Destination $stage
 Copy-Item $exe $stage
 Copy-Item (Join-Path $root "README.md") $stage
 Copy-Item (Join-Path $root "LICENSE") $stage
