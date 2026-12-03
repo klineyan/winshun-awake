@@ -338,4 +338,7 @@ def main():
 
 
 if __name__ == "__main__":
+    # CTest 捕获输出时，Windows 的默认编码可能无法输出中文。
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8", errors="backslashreplace")
     sys.exit(main())
