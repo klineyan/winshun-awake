@@ -80,26 +80,6 @@ ctest --test-dir build --output-on-failure
 - `awake.exe` 由 MinGW 静态链接 `libstdc++`、`libgcc`、`winpthread`，不依赖额外运行时 DLL。
 - 安装包内的清单与源码根目录的 `plugin.json` 一致；`minWinShun` 为 0.22.0。
 
-## 宿主往返（改名前的 id：`zero.awake`）
-
-> 以下记录对应旧 ID `zero.awake`。插件曾以 `shiyang.awake` 重新安装并重启宿主。当前 ID `klineyan.awake` 需在设置中重新启用并确认权限。
-
-用 `scripts/install-dev.ps1 -SkipBuild -Restart` 把打包产物复制到
-`E:\Scoop\apps\winshun\current\data\plugins\zero.awake`，重启 Win顺 0.22.0，
-由用户在「设置 → 插件」打开开关并确认权限（未伪造 `Confirmed=`）。
-
-核对到的证据：
-
-- Win顺 配置：`[Plugin.zero.awake]` 为 `Enabled=true`，
-  `Confirmed=clipboard:write, ui, system:settings`，`Setting.displayDefault=true`。
-- `plugins.log`：
-  - `zero.awake: 启动 ...\zero.awake\awake.exe`
-  - `zero.awake [info] 保持唤醒后台线程已启动`
-  - `动作完成：已开始保持唤醒`
-  - `动作完成：保持唤醒 30 分，到 19:02`
-  - `动作完成：已开始保持唤醒`
-- 说明宿主完成了真实进程启动、`initialize`、`query` 和 `action` 往返；动作不是独立脚本运行的结果。
-
 ## 尚未验证
 
 以下项目需要长时间观察或提升权限，当前没有伪造结论：
