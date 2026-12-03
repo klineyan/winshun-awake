@@ -1,0 +1,3 @@
+# Preserve the exact bytes of the upstream SDK snapshot.
+/third_party/winshun/winshun.h -text
+/third_party/winshun/LICENSE -text

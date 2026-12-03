@@ -1,0 +1,50 @@
+{
+  "$schema": "https://raw.githubusercontent.com/LingCore/WinShun-plugins/main/schema/plugin.schema.json",
+  "manifest": 1,
+  "id": "klineyan.awake",
+  "name": {"zh": "保持唤醒", "en": "Keep awake"},
+  "version": "0.1.2",
+  "description": {
+    "zh": "四种保活模式：关闭、无限期、定时、到指定时间；可单独保持屏幕常亮，锁屏时自动释放屏幕请求",
+    "en": "Off, indefinite, timed or until a time; the display can be kept on separately and is released while locked"
+  },
+  "author": "klineyan",
+  "license": "MIT",
+  "minWinShun": "0.22.0",
+  "runtime": {
+    "mode": "resident",
+    "program": "awake.exe",
+    "start": "lazy",
+    "sandbox": "normal",
+    "timeoutMs": 1500,
+    "idleExitSec": 0,
+    "memoryMB": 64
+  },
+  "permissions": ["system:settings", "ui", "clipboard:write"],
+  "commands": [
+    {
+      "id": "awake",
+      "keyword": ["awake", "唤醒", "保持唤醒"],
+      "title": {"zh": "保持唤醒", "en": "Keep awake"},
+      "description": {
+        "zh": "无限期、定时或到指定时间；可保持屏幕常亮",
+        "en": "Keep the system awake indefinitely, for a while, or until a time; display on too"
+      },
+      "icon": "glyph:U+E916",
+      "hint": {"zh": "开 / 关 / 30分钟 / 到 18:30 / 屏幕 开", "en": "on / off / 30m / until 18:30 / screen on"},
+      "mode": "list"
+    }
+  ],
+  "settings": [
+    {
+      "key": "displayDefault",
+      "type": "bool",
+      "title": {"zh": "开始保活时默认保持屏幕常亮", "en": "Keep the display on by default"},
+      "hint": {
+        "zh": "之后用 awake screen on/off 修改；只影响之后开始的保活，不重启倒计时",
+        "en": "Change later with awake screen on/off; affects new starts only"
+      },
+      "default": false
+    }
+  ]
+}
